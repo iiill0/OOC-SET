@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOC 보관함</title>
+<meta name="description" content="지금까지 만든 OOC 모음">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:#fdf2f4;color:#a86a77;font:400 13px/1.5 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 20% 10%,#ffffff 0,rgba(255,255,255,0) 40%),radial-gradient(circle at 85% 90%,#fbe4ea 0,rgba(251,228,234,0) 45%)}
+main{min-height:100vh;display:grid;place-items:center;padding:clamp(28px,7vw,80px) max(6vw,16px);perspective:1800px;overflow:hidden}
+.box{--d:clamp(22px,5vw,46px);position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,-4deg)) rotateY(var(--ry,12deg));width:min(100%,620px);background:#f7d7de;border-radius:6px;padding:clamp(12px,2.6vw,22px);box-shadow:0 1px 0 #fff inset,0 18px 40px -22px rgba(190,110,130,.45)}
+.box::before,.box::after{content:"";position:absolute;pointer-events:none}
+.box::before{top:0;bottom:0;left:0;width:var(--d);background:linear-gradient(90deg,#dc9cad,#e8b2bf);transform-origin:left center;transform:rotateY(90deg)}
+.box::after{left:0;right:0;bottom:0;height:var(--d);background:linear-gradient(180deg,#e6adbb,#d996a8);transform-origin:center bottom;transform:rotateX(90deg)}
+@media(max-width:600px){.box{--rx:-3deg;--ry:8deg;--d:22px}}
+@media(prefers-reduced-motion:no-preference){.box{transition:transform .6s ease}main:hover .box{--ry:15deg}}
+.hd{text-align:center;color:#fff;font-weight:700;letter-spacing:.06em;font-size:13px;margin:0 0 clamp(10px,2vw,16px);text-shadow:0 0 6px rgba(255,255,255,.9),0 0 2px #e9a2b2}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.2vw,10px)}
+@media(max-width:600px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.t{position:relative;display:block;aspect-ratio:1;background:#fff;border:3px solid #fff;box-shadow:0 2px 6px -2px rgba(180,100,120,.35);color:inherit;text-decoration:none;overflow:hidden;transition:transform .2s ease}
+a.t:hover{transform:translateY(-2px)}
+a.t:focus-visible{outline:2px solid #e7a0b0;outline-offset:2px}
+.t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.t span{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;color:#b9a2a8;font-size:clamp(10.5px,2.2vw,12.5px);line-height:1.35;overflow-wrap:anywhere}
+.t img+span{display:none}
+.e{background:#fff;opacity:.5;box-shadow:none}
+.pg{display:flex;justify-content:center;gap:18px;margin-top:clamp(10px,2vw,16px);font-size:12px;font-weight:700;color:#fff}
+.pg[hidden]{display:none}
+.pg button{all:unset;cursor:pointer;padding:2px 4px;text-shadow:0 0 2px #e39aab}
+.pg button:disabled{opacity:.45;cursor:default}
+.pg button:focus-visible{outline:1px dotted #fff}
+#msg{text-align:center;color:#fff;margin:24px 0;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="box">
+    <p class="hd">♡</p>
+    <p id="msg" hidden></p>
+    <div id="grid"></div>
+    <div class="pg" id="pg" hidden><button type="button" id="prev">← 이전</button><button type="button" id="next">다음 →</button></div>
+  </div>
+</main>
+<script>
+// ▼ OOC 목록: 여기에 추가/수정하세요. 위에 있을수록 앞에 나와요.
+//   img 는 미리보기 이미지 주소 (없으면 빼도 돼요)
+const OOC = [
+  { name: "오늘의 영수증", url: "https://iiill0.github.io/ooc-sites2/receipt/" },
+  { name: "마음 믹스테이프", url: "https://iiill0.github.io/ooc-sites2/tape/" },
+  { name: "청춘기록부", url: "https://iiill0.github.io/ooc-sites2/record/" },
+  { name: "밸런스게임", url: "https://iiill0.github.io/OOC_BALANCE/" },
+  { name: "비밀 서재", url: "https://iiill0.github.io/SecretLibrary/" },
+  { name: "호칭 체크 리스트", url: "https://iiill0.github.io/cpch/" },
+  { name: "마음 일기예보", url: "https://iiill0.github.io/ooc-sites2/weather/" },
+  { name: "동물 인형공방", url: "https://iiill0.github.io/anco/" },
+  { name: "상사병 처방전", url: "https://iiill0.github.io/ooc-sites2/rx/" },
+  { name: "같이그린그림", url: "https://iiill0.github.io/GRIM/" },
+  { name: "오르골", url: "https://iiill0.github.io/mbox/" },
+  { name: "사랑을 사탕으로한다면 무슨맛?", url: "https://iiill0.github.io/candy-ooc/" },
+];
+// ▲ 여기까지
+
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl = u => u ? String(u) : '';
+const okImg = u => u ? String(u) : '';
+const PER = 12;
+let all = [], page = 0;
+
+function render() {
+  const pages = Math.max(1, Math.ceil(all.length / PER));
+  page = Math.min(page, pages - 1);
+  $('msg').hidden = !!all.length;
+  $('msg').textContent = all.length ? '' : '아직 OOC가 없어요';
+  const list = all.slice(page * PER, page * PER + PER);
+  const fill = 0;
+  $('grid').innerHTML = list.map(i => {
+    const u = okUrl(i.url), im = okImg(i.img);
+    const inner = `${im ? `<img src="${esc(im)}" alt="${esc(i.name)}" loading="lazy">` : ''}<span>${esc(i.name)}</span>`;
+    return u ? `<a class="t" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(i.name)}">${inner}</a>` : `<div class="t">${inner}</div>`;
+  }).join('') + '<div class="t e"></div>'.repeat(fill);
+  $('pg').hidden = pages < 2;
+  $('prev').disabled = page === 0;
+  $('next').disabled = page >= pages - 1;
+}
+$('prev').addEventListener('click', () => { page--; render(); });
+$('next').addEventListener('click', () => { page++; render(); });
+
+all = OOC.filter(i => i.name);
+render();
+}
+</script>
+</body>
+</html>
