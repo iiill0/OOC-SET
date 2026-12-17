@@ -25,6 +25,8 @@ main{min-height:100vh;display:grid;place-items:center;padding:clamp(28px,7vw,80p
 .t{position:relative;display:block;aspect-ratio:1;background:#fff;border:3px solid #fff;box-shadow:0 2px 6px -2px rgba(180,100,120,.35);color:inherit;text-decoration:none;overflow:hidden;transition:transform .2s ease}
 a.t:hover{transform:translateY(-2px)}
 a.t:focus-visible{outline:2px solid #e7a0b0;outline-offset:2px}
+#grid,.pg{position:relative;transform:translateZ(2px)}
+.t img,.t span{pointer-events:none}
 .t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .t span{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;color:#b9a2a8;font-size:clamp(10.5px,2.2vw,12.5px);line-height:1.35;overflow-wrap:anywhere}
 .t img+span{display:none}
